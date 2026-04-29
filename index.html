@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Snowy Penguin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/png" href="SP-removebg-preview.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #a8d8ea;
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 48px 16px 60px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Floating dots canvas ── */
+    #dots-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Profile circle ── */
+    .profile-wrap {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 28px;
+    }
+
+    .profile-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid rgba(255,255,255,0.85);
+      box-shadow: 0 8px 32px rgba(80,160,200,0.35), 0 2px 8px rgba(0,0,0,0.12);
+      background: #fff;
+    }
+
+    .profile-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ── Blurry card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1.5px solid rgba(255,255,255,0.55);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 40px rgba(80,160,200,0.18), 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Link button ── */
+    .link-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.55);
+      border: 1.5px solid rgba(255,255,255,0.75);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-decoration: none;
+      color: #1a3a4a;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 2px 10px rgba(80,160,200,0.10);
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      background: rgba(255,255,255,0.78);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 24px rgba(80,160,200,0.22);
+    }
+
+    .link-btn:active {
+      transform: scale(0.98);
+    }
+
+    .link-btn img.icon {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .link-btn span {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="dots-canvas"></canvas>
+
+<!-- Profile image at the top -->
+<div class="profile-wrap">
+  <div class="profile-circle">
+    <img src="SP-removebg-preview.png" alt="Profile" />
+  </div>
+</div>
+
+<!-- Blurry links card -->
+<div class="card">
+
+  <!-- Discord Server -->
+  <a class="link-btn" href="https://discord.gg/fdtpZXvhXS" target="_blank">
+    <img class="icon" src="Discord Server.png" alt="Discord" />
+    <span>Discord Server</span>
+  </a>
+
+  <!-- YouTube -->
+  <a class="link-btn" href="https://www.youtube.com/@Snowy_P3nguin" target="_blank">
+    <img class="icon" src="Youtube.png" alt="YouTube" />
+    <span>Youtube</span>
+  </a>
+
+  <!-- Twitch -->
+  <a class="link-btn" href="https://www.twitch.tv/snowy_p3nguin" target="_blank">
+    <img class="icon" src="Twitch.png" alt="Twitch" />
+    <span>Twitch</span>
+  </a>
+
+  <!-- Kick -->
+  <a class="link-btn" href="https://kick.com/sn0wy-penguin" target="_blank">
+    <img class="icon" src="Kick.png" alt="Kick" />
+    <span>Kick</span>
+  </a>
+
+  <!-- Instagram -->
+  <a class="link-btn" href="https://www.instagram.com/snowy_p3nguin/" target="_blank">
+    <img class="icon" src="Instagram.png" alt="Instagram" />
+    <span>Instagram</span>
+  </a>
+
+  <!-- X (Twitter) -->
+  <a class="link-btn" href="https://x.com/Mou7med11" target="_blank">
+    <img class="icon" src="X.png" alt="X" />
+    <span>X</span>
+  </a>
+
+</div>
+
+<script>
+  // Floating white dots animation
+  const canvas = document.getElementById('dots-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let dots = [];
+  const DOT_COUNT = 55;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createDot() {
+    return {
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 5 + 2,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: -(Math.random() * 0.5 + 0.2),
+      alpha: Math.random() * 0.5 + 0.2,
+    };
+  }
+
+  function init() {
+    resize();
+    dots = Array.from({ length: DOT_COUNT }, createDot);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const d of dots) {
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${d.alpha})`;
+      ctx.fill();
+
+      d.x += d.vx;
+      d.y += d.vy;
+
+      // Reset dot when it floats off the top
+      if (d.y + d.r < 0) {
+        d.y = canvas.height + d.r;
+        d.x = Math.random() * canvas.width;
+      }
+      if (d.x < -d.r) d.x = canvas.width + d.r;
+      if (d.x > canvas.width + d.r) d.x = -d.r;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+</script>
+
+</body>
+</html>
